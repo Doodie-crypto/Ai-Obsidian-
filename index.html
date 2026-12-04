@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian AI — Home & Workspace</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #070708;
+      color: #f4f4f5;
+    }
+
+    /* Liquid Glass Buttons */
+    .liquid-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 2px 8px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .liquid-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .liquid-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .liquid-btn.active-nav {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+    }
+    .liquid-btn.recording-active {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.35) 0%, rgba(185, 28, 28, 0.2) 100%);
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+    }
+
+    .liquid-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      background: linear-gradient(180deg, #f4f4f5 0%, #d4d4d8 100%);
+      color: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 10px rgba(0, 0, 0, 0.45);
+      transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .liquid-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.04);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 4px 16px rgba(255, 255, 255, 0.16);
+    }
+    .liquid-btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); }
+  </style>
+  <meta name="theme-color" content="#070708" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body class="h-screen w-screen overflow-hidden flex bg-[#070708] text-zinc-100">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/75 z-30 hidden md:hidden backdrop-blur-sm"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-zinc-950 border-r border-zinc-800/80 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+    <!-- Brand -->
+    <div class="p-4 border-b border-zinc-800/80 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-b from-zinc-700 to-zinc-900 border border-zinc-600/50 flex items-center justify-center text-xs font-bold tracking-wider text-zinc-100 shadow-inner shrink-0">
+          AI
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-semibold text-zinc-100 tracking-tight truncate">Obsidian AI</h1>
+          <p id="sidebarUserBadge" class="text-[11px] text-zinc-500 truncate">Personal AI Workspace</p>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" type="button" class="md:hidden liquid-btn rounded-full px-2.5 py-1 text-xs text-zinc-300 cursor-pointer shrink-0">
+        ✕
+      </button>
+    </div>
+
+    <!-- Navigation Views -->
+    <nav class="p-3 space-y-1.5 border-b border-zinc-800/70">
+      <button data-view="home" type="button" class="nav-btn liquid-btn active-nav w-full rounded-2xl px-3.5 py-2 text-left text-xs font-medium !justify-between cursor-pointer">
+        <span>🏠 Home</span>
+        <span class="text-[10px] text-zinc-400">Overview</span>
+      </button>
+      <button data-view="chat" type="button" class="nav-btn liquid-btn w-full rounded-2xl px-3.5 py-2 text-left text-xs font-medium text-zinc-300 !justify-between cursor-pointer">
+        <span>💬 Chat Workspace</span>
+        <span class="text-[10px] text-zinc-400">Live</span>
+      </button>
+      <button data-view="tools" type="button" class="nav-btn liquid-btn w-full rounded-2xl px-3.5 py-2 text-left text-xs font-medium text-zinc-300 !justify-between cursor-pointer">
+        <span>⚡ AI Tools Studio</span>
+        <span class="text-[10px] text-zinc-400">4 tools</span>
+      </button>
+      <button data-view="prompts" type="button" class="nav-btn liquid-btn w-full rounded-2xl px-3.5 py-2 text-left text-xs font-medium text-zinc-300 !justify-between cursor-pointer">
+        <span>📚 Prompt Library</span>
+        <span class="text-[10px] text-zinc-400">Saved</span>
+      </button>
+      <button data-view="settings" type="button" class="nav-btn liquid-btn w-full rounded-2xl px-3.5 py-2 text-left text-xs font-medium text-zinc-300 !justify-between cursor-pointer">
+        <span>🔑 Profile, Google & API</span>
+        <span id="sidebarStatusDot" class="w-2 h-2 rounded-full bg-zinc-400 shrink-0"></span>
+      </button>
+    </nav>
+
+    <!-- Search Chats & New Chat -->
+    <div class="p-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Saved Chats</span>
+        <button id="newChatBtn" type="button" title="Ctrl/Cmd + K" class="liquid-btn-primary rounded-full px-3 py-1 text-xs font-semibold cursor-pointer shrink-0">
+          + New Chat
+        </button>
+      </div>
+      <input
+        id="chatSearchInput"
+        type="text"
+        placeholder="Search chats..."
+        class="w-full px-3 py-1.5 text-xs bg-zinc-900/90 border border-zinc-800 focus:border-zinc-600 rounded-xl text-zinc-200 placeholder-zinc-500 outline-none"
+      />
+    </div>
+
+    <div id="threadList" class="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
+      <!-- Threads rendered by JS -->
+    </div>
+
+    <!-- Sidebar Footer: Download Standalone App -->
+    <div class="p-3 border-t border-zinc-800/80">
+      <button id="downloadAppBtn" type="button" class="liquid-btn w-full rounded-2xl px-3 py-2 text-xs font-medium text-zinc-200 cursor-pointer">
+        💾 Download App (.html)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 h-full bg-gradient-to-b from-zinc-950 to-black">
+
+    <!-- Top Bar -->
+    <header class="min-h-14 px-4 sm:px-6 py-2 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 bg-zinc-950/90 backdrop-blur-md shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="openSidebarBtn" type="button" class="md:hidden liquid-btn rounded-full px-3 py-1.5 text-xs text-zinc-200 cursor-pointer shrink-0">
+          ☰ Menu
+        </button>
+        <h2 id="viewTitle" class="text-sm font-semibold text-zinc-100 truncate">Home</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="statusPillBtn" type="button" class="liquid-btn rounded-full px-3 py-1.5 text-xs font-medium text-zinc-200 cursor-pointer">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+          <span id="statusText">Local Mode</span>
+        </button>
+        <button id="exportChatBtn" type="button" class="hidden liquid-btn rounded-full px-3 py-1.5 text-xs font-medium text-zinc-300 cursor-pointer">
+          Export .md
+        </button>
+        <button id="clearChatBtn" type="button" class="hidden liquid-btn rounded-full px-3 py-1.5 text-xs font-medium text-zinc-300 cursor-pointer">
+          Clear
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 0: HOME / MAIN MENU -->
+    <section id="view-home" class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-4xl mx-auto space-y-8 py-4">
+
+        <!-- Hero Greeting -->
+        <div class="space-y-3 text-center sm:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400">
+            <span id="homeGoogleBadge">✨ Ready to build</span>
+          </div>
+          <h2 id="homeGreetingTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
+            Hey there! What are we building today?
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-400 max-w-2xl">
+            Start a fresh conversation below, jump back into a recent project, or open your AI Tools Studio.
+          </p>
+        </div>
+
+        <!-- Quick Start Prompt Box (Claude-style Home Input) -->
+        <form id="homeQuickForm" class="bg-zinc-900/70 border border-zinc-800/90 rounded-3xl p-4 space-y-3 shadow-xl">
+          <input
+            id="homeQuickInput"
+            type="text"
+            placeholder="Ask anything to start a new chat..."
+            autocomplete="off"
+            class="w-full px-3 py-2 text-sm bg-transparent text-zinc-100 placeholder-zinc-500 outline-none"
+          />
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="homeQuickToolsBtn" class="liquid-btn rounded-full px-3 py-1.5 text-xs text-zinc-300 cursor-pointer">
+                ⚡ AI Tools
+              </button>
+              <button type="button" id="homeQuickSetupBtn" class="liquid-btn rounded-full px-3 py-1.5 text-xs text-zinc-300 cursor-pointer">
+                👤 Set Nickname & Gmail
+              </button>
+            </div>
+            <button type="submit" class="liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold cursor-pointer">
+              Start Chat →
+            </button>
+          </div>
+        </form>
+
+        <!-- Recent Projects & Chats with Cute Summaries -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Recent Chats & Projects</h3>
+            <button id="homeNewChatBtn" type="button" class="liquid-btn rounded-full px-3 py-1 text-xs text-zinc-200 cursor-pointer">
+              + Blank Chat
+            </button>
+          </div>
+          <div id="homeRecentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Populated dynamically with cute summaries -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 1: CHAT WORKSPACE -->
+    <section id="view-chat" class="hidden flex-1 flex flex-col min-h-0">
+      <!-- Personality & Model Bar -->
+      <div class="px-4 sm:px-6 py-2 bg-zinc-950/60 border-b border-zinc-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">Personality</span>
+          <select id="personalitySelect" aria-label="AI Personality" class="bg-zinc-900 text-zinc-200 text-xs border border-zinc-800 rounded-full px-3 py-1 outline-none focus:border-zinc-600 cursor-pointer">
+            <!-- Populated dynamically -->
+          </select>
+          <button id="newPersonaShortcutBtn" type="button" class="liquid-btn rounded-full px-2.5 py-1 text-[11px] text-zinc-300 cursor-pointer">
+            + Custom
+          </button>
+        </div>
+        <span id="activeModelLabel" class="text-[11px] text-zinc-500 truncate">Engine: Local Brain</span>
+      </div>
+
+      <!-- Messages -->
+      <main id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5 space-y-4">
+        <!-- Populated by JS -->
+      </main>
+
+      <!-- Starter Prompts -->
+      <div id="starterPrompts" class="px-4 sm:px-8 py-2 bg-zinc-950/70 border-t border-zinc-900 flex flex-wrap gap-2 shrink-0">
+        <button type="button" class="prompt-chip liquid-btn rounded-full px-3 py-1.5 text-xs text-zinc-300 cursor-pointer">
+          Write a Python function to reverse a list
+        </button>
+        <button type="button" class="prompt-chip liquid-btn rounded-full px-3 py-1.5 text-xs text-zinc-300 cursor-pointer">
+          Explain how streaming APIs work
+        </button>
+        <button type="button" class="prompt-chip liquid-btn rounded-full px-3 py-1.5 text-xs text-zinc-300 cursor-pointer">
+          Give me 3 app ideas I can build next
+        </button>
+      </div>
+
+      <!-- Pending Image / Document Attachment Preview -->
+      <div id="attachmentPreviewBar" class="hidden px-4 sm:px-8 py-2.5 bg-zinc-900/70 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="imagePreviewThumb" src="" alt="Upload preview" class="hidden w-10 h-10 rounded-xl object-cover border border-zinc-700 shrink-0" />
+          <span id="filePreviewIcon" class="hidden w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-sm shrink-0">📄</span>
+          <div class="min-w-0">
+            <div id="attachmentName" class="text-xs font-medium text-zinc-200 truncate">file</div>
+            <div id="attachmentMeta" class="text-[11px] text-zinc-400 truncate">Ready to send</div>
+          </div>
+        </div>
+        <button id="removeAttachmentBtn" type="button" class="liquid-btn rounded-full px-3 py-1 text-xs text-zinc-300 cursor-pointer shrink-0">
+          Remove
+        </button>
+      </div>
+
+      <!-- Voice / Shortcut Status -->
+      <div id="voiceStatusBar" class="hidden px-4 sm:px-8 py-1.5 bg-zinc-900/90 border-t border-zinc-800 text-xs text-zinc-300 shrink-0"></div>
+
+      <!-- Input Bar -->
+      <form id="chatForm" class="p-3.5 sm:px-8 bg-zinc-950 border-t border-zinc-800/80 space-y-2 shrink-0">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+          <input id="docFileInput" type="file" accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css" class="hidden" />
+          <button
+            id="attachImageBtn"
+            type="button"
+            title="Attach an image or screenshot"
+            class="liquid-btn rounded-full px-3 py-2.5 text-xs font-medium text-zinc-200 cursor-pointer shrink-0"
+          >
+            📷 Image
+          </button>
+          <button
+            id="attachDocBtn"
+            type="button"
+            title="Attach a text or code file"
+            class="liquid-btn rounded-full px-3 py-2.5 text-xs font-medium text-zinc-200 cursor-pointer shrink-0"
+          >
+            📄 File
+          </button>
+          <button
+            id="voiceInputBtn"
+            type="button"
+            title="Speak your message"
+            class="liquid-btn rounded-full px-3 py-2.5 text-xs font-medium text-zinc-200 cursor-pointer shrink-0"
+          >
+            🎙️ Voice
+          </button>
+          <input
+            id="userInput"
+            type="text"
+            placeholder="Message your AI, speak, or attach a file/image..."
+            autocomplete="off"
+            class="flex-1 min-w-[160px] px-4 py-2.5 text-sm bg-zinc-900/90 border border-zinc-800 focus:border-zinc-500 rounded-full text-zinc-100 placeholder-zinc-500 outline-none transition-colors"
+          />
+          <button
+            id="stopBtn"
+            type="button"
+            class="hidden liquid-btn rounded-full px-4 py-2.5 text-xs font-semibold text-red-300 border-red-500/40 cursor-pointer shrink-0"
+          >
+            ⏹️ Stop
+          </button>
+          <button
+            id="sendBtn"
+            type="submit"
+            class="liquid-btn-primary rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+          >
+            Send
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-zinc-500 px-1">
+          <span>Shortcut: Ctrl/Cmd + K for New Chat</span>
+          <span id="tokenCounter">0 chars · ~0 tokens</span>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: AI TOOLS STUDIO -->
+    <section id="view-tools" class="hidden flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <div>
+          <h3 class="text-lg font-semibold text-zinc-100">AI Tools Studio</h3>
+          <p class="text-xs text-zinc-400 mt-1">Pick a task, paste your input, and stream a structured AI result.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="toolCards">
+          <button data-tool="summarize" type="button" class="tool-card liquid-btn active-nav rounded-2xl p-3.5 !flex-col !items-start !justify-start text-left cursor-pointer">
+            <div class="text-base">📝</div>
+            <div class="text-xs font-semibold text-zinc-100">Summarize</div>
+            <div class="text-[11px] text-zinc-400">Condense long text</div>
+          </button>
+          <button data-tool="code" type="button" class="tool-card liquid-btn rounded-2xl p-3.5 !flex-col !items-start !justify-start text-left cursor-pointer">
+            <div class="text-base">💻</div>
+            <div class="text-xs font-semibold text-zinc-100">Code Helper</div>
+            <div class="text-[11px] text-zinc-400">Explain or debug</div>
+          </button>
+          <button data-tool="rewrite" type="button" class="tool-card liquid-btn rounded-2xl p-3.5 !flex-col !items-start !justify-start text-left cursor-pointer">
+            <div class="text-base">✨</div>
+            <div class="text-xs font-semibold text-zinc-100">Rewrite Tone</div>
+            <div class="text-[11px] text-zinc-400">Polish any draft</div>
+          </button>
+          <button data-tool="brainstorm" type="button" class="tool-card liquid-btn rounded-2xl p-3.5 !flex-col !items-start !justify-start text-left cursor-pointer">
+            <div class="text-base">💡</div>
+            <div class="text-xs font-semibold text-zinc-100">Brainstorm</div>
+            <div class="text-[11px] text-zinc-400">Generate 5 ideas</div>
+          </button>
+        </div>
+
+        <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-3xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="toolTitleLabel" class="text-sm font-semibold text-zinc-100">Summarize Text</span>
+            <select id="toolOptionSelect" aria-label="Tool Option" class="bg-zinc-950 text-zinc-200 text-xs border border-zinc-800 rounded-full px-3 py-1.5 outline-none cursor-pointer">
+              <option value="3 concise bullet points">3 Bullet Points</option>
+              <option value="one short paragraph">Short Paragraph</option>
+              <option value="a one-sentence TL;DR">One-Sentence TL;DR</option>
+            </select>
+          </div>
+
+          <textarea
+            id="toolInput"
+            rows="5"
+            placeholder="Paste text, code, or a topic here..."
+            class="w-full p-4 text-sm bg-zinc-950 border border-zinc-800 focus:border-zinc-500 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button id="loadSampleBtn" type="button" class="liquid-btn rounded-full px-4 py-2 text-xs font-medium text-zinc-300 cursor-pointer">
+              Load sample input
+            </button>
+            <button id="runToolBtn" type="button" class="liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold cursor-pointer">
+              Run AI Tool
+            </button>
+          </div>
+
+          <div id="toolOutputBox" class="hidden pt-4 border-t border-zinc-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-zinc-400">Result</span>
+              <button id="copyToolOutputBtn" type="button" class="liquid-btn rounded-full px-3 py-1 text-[11px] text-zinc-200 cursor-pointer">
+                Copy result
+              </button>
+            </div>
+            <div id="toolOutputContent" class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-200 leading-relaxed space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PROMPT LIBRARY -->
+    <section id="view-prompts" class="hidden flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-3xl mx-auto space-y-6">
+        <div>
+          <h3 class="text-lg font-semibold text-zinc-100">Prompt Library</h3>
+          <p class="text-xs text-zinc-400 mt-1">Save your favorite prompts and load them into Chat Workspace in one click.</p>
+        </div>
+
+        <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-3xl p-5 space-y-3">
+          <input
+            id="promptTitleInput"
+            type="text"
+            placeholder="Prompt title (e.g., Daily Standup Summary)"
+            class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500"
+          />
+          <textarea
+            id="promptBodyInput"
+            rows="3"
+            placeholder="Write your reusable prompt template..."
+            class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500 resize-y"
+          ></textarea>
+          <div class="flex items-center justify-end">
+            <button id="savePromptBtn" type="button" class="liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold cursor-pointer">
+              Save Prompt
+            </button>
+          </div>
+        </div>
+
+        <div id="promptLibraryList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PROFILE, GOOGLE SERVICES & API -->
+    <section id="view-settings" class="hidden flex-1 overflow-y-auto p-4 sm:p-8">
+      <div class="max-w-2xl mx-auto space-y-8">
+
+        <!-- Profile & Google Services -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg font-semibold text-zinc-100">Your Profile & Google Services</h3>
+            <p class="text-xs text-zinc-400 mt-1">Save your nickname so the AI greets you personally, and save your Gmail to enable one-click Gmail & Google Calendar actions on any AI reply.</p>
+          </div>
+
+          <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-3xl p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label for="nicknameInput" class="block text-xs font-medium text-zinc-400">Your Nickname</label>
+                <input
+                  id="nicknameInput"
+                  type="text"
+                  placeholder="e.g., Alex, Sam, Captain"
+                  class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500"
+                />
+              </div>
+              <div class="space-y-1.5">
+                <label for="emailInput" class="block text-xs font-medium text-zinc-400">Google / Gmail Address</label>
+                <input
+                  id="emailInput"
+                  type="email"
+                  placeholder="you@gmail.com"
+                  class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500"
+                />
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <span class="block text-xs font-medium text-zinc-400">Connected Google Quick-Actions</span>
+              <div class="flex flex-wrap gap-2">
+                <button id="toggleGmailBtn" type="button" class="liquid-btn active-nav rounded-full px-3.5 py-1.5 text-xs cursor-pointer">
+                  ✉️ Gmail Drafts: On
+                </button>
+                <button id="toggleCalendarBtn" type="button" class="liquid-btn active-nav rounded-full px-3.5 py-1.5 text-xs cursor-pointer">
+                  📅 Google Calendar: On
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="profileFeedback" class="text-xs text-emerald-400 hidden">Profile & Google preferences saved!</span>
+              <button id="saveProfileBtn" type="button" class="liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold cursor-pointer ml-auto">
+                Save Profile
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- API Config -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg font-semibold text-zinc-100">Free AI API & Settings</h3>
+            <p class="text-xs text-zinc-400 mt-1">Each provider's API key is saved separately in your browser so switching providers never erases your keys.</p>
+          </div>
+
+          <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-3xl p-5 space-y-4">
+            <div class="space-y-1.5">
+              <label for="providerSelect" class="block text-xs font-medium text-zinc-400">AI Provider</label>
+              <select id="providerSelect" class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 outline-none focus:border-zinc-500 cursor-pointer">
+                <option value="gemini">Google Gemini (Free Tier · Supports Vision & Streaming)</option>
+                <option value="groq">Groq (Free Tier · Fastest Streaming)</option>
+                <option value="openrouter">OpenRouter (Free Router · 25+ Open Models)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="modelSelect" class="block text-xs font-medium text-zinc-400">Model</label>
+              <select id="modelSelect" class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 outline-none focus:border-zinc-500 cursor-pointer">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="apiKeyInput" class="block text-xs font-medium text-zinc-400">API Key</label>
+              <input
+                id="apiKeyInput"
+                type="password"
+                placeholder="Paste your API key here..."
+                autocomplete="off"
+                class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="saveKeyBtn" type="button" class="liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold cursor-pointer">
+                Save & Connect
+              </button>
+              <button id="testConnBtn" type="button" class="liquid-btn rounded-full px-4 py-2 text-xs font-medium text-zinc-200 cursor-pointer">
+                Test Connection
+              </button>
+              <button id="removeKeyBtn" type="button" class="liquid-btn rounded-full px-4 py-2 text-xs font-medium text-zinc-400 cursor-pointer hidden">
+                Disconnect
+              </button>
+            </div>
+
+            <div id="settingsFeedback" class="hidden text-xs px-3.5 py-2.5 rounded-2xl border"></div>
+          </div>
+        </div>
+
+        <!-- Custom Personas -->
+        <div class="space-y-4">
+          <div>
+            <h3 class="text-lg font-semibold text-zinc-100">Custom AI Personas</h3>
+            <p class="text-xs text-zinc-400 mt-1">Create reusable system prompts—they'll appear in the Personality dropdown in Chat Workspace.</p>
+          </div>
+
+          <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-3xl p-5 space-y-4">
+            <div class="space-y-1.5">
+              <label for="personaNameInput" class="block text-xs font-medium text-zinc-400">Persona Name</label>
+              <input
+                id="personaNameInput"
+                type="text"
+                placeholder="e.g., Python Tutor, Study Coach, Startup Mentor"
+                class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="personaPromptInput" class="block text-xs font-medium text-zinc-400">System Instructions</label>
+              <textarea
+                id="personaPromptInput"
+                rows="3"
+                placeholder="e.g., Explain every concept with simple real-world analogies and end with a 1-question quiz."
+                class="w-full px-3.5 py-2.5 text-sm bg-zinc-950 border border-zinc-800 rounded-2xl text-zinc-100 placeholder-zinc-500 outline-none focus:border-zinc-500 resize-y"
+              ></textarea>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="personaFeedback" class="text-xs text-emerald-400 hidden">Saved persona!</span>
+              <button id="savePersonaBtn" type="button" class="liquid-btn-primary rounded-full px-5 py-2 text-xs font-semibold cursor-pointer ml-auto">
+                Save Persona
+              </button>
+            </div>
+
+            <div id="customPersonaList" class="space-y-2 pt-2 border-t border-zinc-800/70">
+              <!-- Custom personas listed here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ---------- Constants ----------
+    const PROVIDERS = {
+      gemini: {
+        name: 'Google Gemini',
+        models: [
+          { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Best Free Coding, Vision & Reasoning)' },
+          { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Ultra Fast + Vision)' },
+          { id: 'gemini-4-hydrogen', label: 'gemini-4-hydrogen (Newest Free Frontier + Vision)' }
+        ]
+      },
+      groq: {
+        name: 'Groq',
+        models: [
+          { id: 'openai/gpt-oss-120b', label: 'gpt-oss-120b (High Quality · Free)' },
+          { id: 'openai/gpt-oss-20b', label: 'gpt-oss-20b (Ultra Fast · Free)' },
+          { id: 'qwen/qwen3.8-27b', label: 'qwen3.8-27b (Strong Coding · Free)' }
+        ]
+      },
+      openrouter: {
+        name: 'OpenRouter',
+        models: [
+          { id: 'openrouter/free', label: 'openrouter/free (Auto Free Model Router)' }
+        ]
+      }
+    };
+
+    const BUILTIN_PERSONALITIES = {
+      helpful: { label: 'Helpful Assistant', prompt: "You are a warm, clear, beginner-friendly AI assistant. Format code in markdown code blocks when helpful." },
+      coder: { label: 'Concise Coder', prompt: "You are a concise coding mentor. Give clean, working code examples in markdown code blocks and brief explanations." },
+      creative: { label: 'Creative Thinker', prompt: "You are an imaginative, creative thinker. Offer fresh angles and vivid examples." },
+      direct: { label: 'Ultra-Direct', prompt: "You are ultra-direct. Answer in 1 to 3 crisp sentences with zero fluff." }
+    };
+
+    const DEFAULT_PROMPTS = [
+      { id: 'pr_1', title: 'Explain Like I\'m 12', body: 'Explain the following topic using a simple everyday analogy and 3 short bullet points: ' },
+      { id: 'pr_2', title: 'Code Review Checklist', body: 'Review this code for bugs, readability, and performance improvements:\n' },
+      { id: 'pr_3', title: 'Study Quiz Maker', body: 'Turn these notes into 5 multiple-choice quiz questions with answers at the end:\n' }
+    ];
+
+    const TOOLS_CONFIG = {
+      summarize: {
+        title: 'Summarize Text',
+        options: [
+          { value: '3 concise bullet points', label: '3 Bullet Points' },
+          { value: 'one short paragraph', label: 'Short Paragraph' },
+          { value: 'a one-sentence TL;DR', label: 'One-Sentence TL;DR' }
+        ],
+        sample: 'Artificial intelligence APIs allow developers to add smart features like chat, summarization, and code generation to any web app using a single HTTP request. Instead of training a massive model from scratch, your app sends a JSON payload with your prompt to a cloud endpoint and receives a structured text reply in seconds.',
+        buildPrompt: (input, opt) => `Summarize the following text into ${opt}:\n\n${input}`
+      },
+      code: {
+        title: 'Code Helper',
+        options: [
+          { value: 'Explain what this code does step by step', label: 'Explain Code' },
+          { value: 'Find any bugs or edge cases and show the fixed code', label: 'Find Bugs' },
+          { value: 'Optimize and clean up this code', label: 'Optimize Code' }
+        ],
+        sample: 'function getAverage(nums) {\n  let sum = 0;\n  for (let i = 0; i <= nums.length; i++) {\n    sum += nums[i];\n  }\n  return sum / nums.length;\n}',
+        buildPrompt: (input, opt) => `${opt}:\n\n\`\`\`\n${input}\n\`\`\``
+      },
+      rewrite: {
+        title: 'Rewrite Tone',
+        options: [
+          { value: 'professional and polite', label: 'Professional' },
+          { value: 'casual and friendly', label: 'Casual' },
+          { value: 'short and punchy', label: 'Concise' }
+        ],
+        sample: 'hey i wanted to check if we are still meeting tomorrow bc i have a few updates on the app design and want to show you the new buttons.',
+        buildPrompt: (input, opt) => `Rewrite the following message to sound ${opt}:\n\n${input}`
+      },
+      brainstorm: {
+        title: 'Brainstorm Ideas',
+        options: [
+          { value: '5 beginner-friendly', label: '5 Beginner Ideas' },
+          { value: '5 creative and unique', label: '5 Creative Ideas' }
+        ],
+        sample: 'An AI web app for students studying for exams',
+        buildPrompt: (input, opt) => `Generate ${opt} ideas for:\n\n${input}`
+      }
+    };
+
+    const KEYS_STORAGE_KEY = 'obsidian_ai_keys_v4';
+    const THREADS_STORAGE_KEY = 'obsidian_ai_threads_v4';
+    const PERSONAS_STORAGE_KEY = 'obsidian_ai_personas_v5';
+    const PROMPTS_STORAGE_KEY = 'obsidian_ai_prompts_v6';
+    const PROFILE_STORAGE_KEY = 'obsidian_ai_profile_v7';
+
+    let state = {
+      provider: 'gemini',
+      model: 'gemini-3.8-flash',
+      apiKeys: { gemini: '', groq: '', openrouter: '' },
+      activeView: 'home',
+      activeTool: 'summarize',
+      activeThreadId: null,
+      threads: [],
+      customPersonas: [],
+      selectedPersona: 'helpful',
+      prompts: [...DEFAULT_PROMPTS],
+      profile: {
+        nickname: '',
+        email: '',
+        gmailEnabled: true,
+        calendarEnabled: true
+      },
+      pendingImage: null,
+      pendingDoc: null
+    };
+
+    let recognition = null;
+    let isListening = false;
+    let activeSpeechBtn = null;
+    let activeAbortController = null;
+    let stopLocalStreamFlag = false;
+
+    function getActiveKey() {
+      return state.apiKeys[state.provider] || '';
+    }
+
+    function getWelcomeMessage() {
+      const nick = state.profile.nickname ? `, ${state.profile.nickname}` : '';
+      return `Hey${nick}! Welcome to your chat workspace. Ask anything, attach images or files, or send any reply straight to Gmail or Google Calendar.`;
+    }
+
+    function getActiveSystemPrompt() {
+      let base = BUILTIN_PERSONALITIES.helpful.prompt;
+      if (BUILTIN_PERSONALITIES[state.selectedPersona]) {
+        base = BUILTIN_PERSONALITIES[state.selectedPersona].prompt;
+      } else {
+        const custom = state.customPersonas.find(p => p.id === state.selectedPersona);
+        if (custom) base = custom.prompt;
+      }
+      if (state.profile.nickname) {
+        base += ` The user's nickname is "${state.profile.nickname}". Address them warmly by their nickname.`;
+      }
+      return base;
+    }
+
+    // ---------- DOM Elements ----------
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const openSidebarBtn = document.getElementById('openSidebarBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    const sidebarUserBadge = document.getElementById('sidebarUserBadge');
+    const viewTitle = document.getElementById('viewTitle');
+    const statusPillBtn = document.getElementById('statusPillBtn');
+    const statusDot = document.getElementById('statusDot');
+    const sidebarStatusDot = document.getElementById('sidebarStatusDot');
+    const statusText = document.getElementById('statusText');
+    const activeModelLabel = document.getElementById('activeModelLabel');
+
+    const homeGreetingTitle = document.getElementById('homeGreetingTitle');
+    const homeGoogleBadge = document.getElementById('homeGoogleBadge');
+    const homeQuickForm = document.getElementById('homeQuickForm');
+    const homeQuickInput = document.getElementById('homeQuickInput');
+    const homeQuickToolsBtn = document.getElementById('homeQuickToolsBtn');
+    const homeQuickSetupBtn = document.getElementById('homeQuickSetupBtn');
+    const homeNewChatBtn = document.getElementById('homeNewChatBtn');
+    const homeRecentGrid = document.getElementById('homeRecentGrid');
+
+    const chatSearchInput = document.getElementById('chatSearchInput');
+    const threadList = document.getElementById('threadList');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const exportChatBtn = document.getElementById('exportChatBtn');
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    const downloadAppBtn = document.getElementById('downloadAppBtn');
+
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const tokenCounter = document.getElementById('tokenCounter');
+    const starterPrompts = document.getElementById('starterPrompts');
+    const personalitySelect = document.getElementById('personalitySelect');
+    const newPersonaShortcutBtn = document.getElementById('newPersonaShortcutBtn');
+
+    const attachImageBtn = document.getElementById('attachImageBtn');
+    const attachDocBtn = document.getElementById('attachDocBtn');
+    const imageFileInput = document.getElementById('imageFileInput');
+    const docFileInput = document.getElementById('docFileInput');
+    const attachmentPreviewBar = document.getElementById('attachmentPreviewBar');
+    const imagePreviewThumb = document.getElementById('imagePreviewThumb');
+    const filePreviewIcon = document.getElementById('filePreviewIcon');
+    const attachmentName = document.getElementById('attachmentName');
+    const attachmentMeta = document.getElementById('attachmentMeta');
+    const removeAttachmentBtn = document.getElementById('removeAttachmentBtn');
+    const voiceInputBtn = document.getElementById('voiceInputBtn');
+    const voiceStatusBar = document.getElementById('voiceStatusBar');
+
+    const toolTitleLabel = document.getElementById('toolTitleLabel');
+    const toolOptionSelect = document.getElementById('toolOptionSelect');
+    const toolInput = document.getElementById('toolInput');
+    const loadSampleBtn = document.getElementById('loadSampleBtn');
+    const runToolBtn = document.getElementById('runToolBtn');
+    const toolOutputBox = document.getElementById('toolOutputBox');
+    const toolOutputContent = document.getElementById('toolOutputContent');
+    const copyToolOutputBtn = document.getElementById('copyToolOutputBtn');
+
+    const promptTitleInput = document.getElementById('promptTitleInput');
+    const promptBodyInput = document.getElementById('promptBodyInput');
+    const savePromptBtn = document.getElementById('savePromptBtn');
+    const promptLibraryList = document.getElementById('promptLibraryList');
+
+    const nicknameInput = document.getElementById('nicknameInput');
+    const emailInput = document.getElementById('emailInput');
+    const toggleGmailBtn = document.getElementById('toggleGmailBtn');
+    const toggleCalendarBtn = document.getElementById('toggleCalendarBtn');
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const profileFeedback = document.getElementById('profileFeedback');
+
+    const providerSelect = document.getElementById('providerSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+    const testConnBtn = document.getElementById('testConnBtn');
+    const removeKeyBtn = document.getElementById('removeKeyBtn');
+    const settingsFeedback = document.getElementById('settingsFeedback');
+
+    const personaNameInput = document.getElementById('personaNameInput');
+    const personaPromptInput = document.getElementById('personaPromptInput');
+    const savePersonaBtn = document.getElementById('savePersonaBtn');
+    const personaFeedback = document.getElementById('personaFeedback');
+    const customPersonaList = document.getElementById('customPersonaList');
+
+    // ---------- Persistence ----------
+    function saveKeys() {
+      try {
+        localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify({
+          provider: state.provider,
+          model: state.model,
+          apiKeys: state.apiKeys
+        }));
+      } catch (e) {}
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile));
+      } catch (e) {}
+    }
+
+    function savePersonas() {
+      try {
+        localStorage.setItem(PERSONAS_STORAGE_KEY, JSON.stringify({
+          selectedPersona: state.selectedPersona,
+          customPersonas: state.customPersonas
+        }));
+      } catch (e) {}
+    }
+
+    function savePrompts() {
+      try {
+        localStorage.setItem(PROMPTS_STORAGE_KEY, JSON.stringify(state.prompts));
+      } catch (e) {}
+    }
+
+    function saveThreads() {
+      try {
+        localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify({
+          activeThreadId: state.activeThreadId,
+          threads: state.threads
+        }));
+      } catch (e) {
+        try {
+          const compact = state.threads.map(t => ({
+            ...t,
+            messages: t.messages.map(m => ({ sender: m.sender, text: m.text, isError: m.isError, fileName: m.fileName }))
+          }));
+          localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify({
+            activeThreadId: state.activeThreadId,
+            threads: compact
+          }));
+        } catch (err2) {}
+      }
+    }
+
+    function loadState() {
+      try {
+        const rawKeys = localStorage.getItem(KEYS_STORAGE_KEY);
+        if (rawKeys) {
+          const parsed = JSON.parse(rawKeys);
+          if (parsed.provider && PROVIDERS[parsed.provider]) state.provider = parsed.provider;
+          if (parsed.model) state.model = parsed.model;
+          if (parsed.apiKeys) state.apiKeys = { ...state.apiKeys, ...parsed.apiKeys };
+        }
+      } catch (e) {}
+
+      try {
+        const rawProf = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (rawProf) {
+          const p = JSON.parse(rawProf);
+          state.profile = { ...state.profile, ...p };
+        }
+      } catch (e) {}
+
+      try {
+        const rawPersonas = localStorage.getItem(PERSONAS_STORAGE_KEY);
+        if (rawPersonas) {
+          const parsedP = JSON.parse(rawPersonas);
+          if (Array.isArray(parsedP.customPersonas)) state.customPersonas = parsedP.customPersonas;
+          if (parsedP.selectedPersona) state.selectedPersona = parsedP.selectedPersona;
+        }
+      } catch (e) {}
+
+      try {
+        const rawPrompts = localStorage.getItem(PROMPTS_STORAGE_KEY);
+        if (rawPrompts) {
+          const parsedPr = JSON.parse(rawPrompts);
+          if (Array.isArray(parsedPr) && parsedPr.length > 0) state.prompts = parsedPr;
+        }
+      } catch (e) {}
+
+      try {
+        const rawThreads = localStorage.getItem(THREADS_STORAGE_KEY);
+        if (rawThreads) {
+          const parsedT = JSON.parse(rawThreads);
+          if (Array.isArray(parsedT.threads)) state.threads = parsedT.threads;
+          if (parsedT.activeThreadId) state.activeThreadId = parsedT.activeThreadId;
+        }
+      } catch (e) {}
+
+      if (state.threads.length === 0) {
+        createNewThread(false);
+      } else if (!state.threads.some(t => t.id === state.activeThreadId)) {
+        state.activeThreadId = state.threads[0].id;
+      }
+    }
+
+    function getActiveThread() {
+      return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+    }
+
+    function createNewThread(switchView = true) {
+      const id = 't_' + Date.now();
+      state.threads.unshift({
+        id,
+        title: 'New Conversation',
+        messages: [{ sender: 'ai', text: getWelcomeMessage() }]
+      });
+      state.activeThreadId = id;
+      saveThreads();
+      renderThreads();
+      renderHome();
+      renderMessages();
+      if (switchView) switchAppView('chat');
+    }
+
+    // ---------- Cute Thread Summary Generator ----------
+    function getCuteSummary(thread) {
+      const userMsgs = thread.messages.filter(m => m.sender === 'user');
+      if (userMsgs.length === 0) {
+        return { emoji: '🌱', summary: 'Fresh chat waiting for your first idea!' };
+      }
+      const firstText = (userMsgs[0].text || '').toLowerCase();
+      let emoji = '💬';
+      if (firstText.includes('code') || firstText.includes('python') || firstText.includes('js')) emoji = '💻';
+      else if (firstText.includes('idea') || firstText.includes('app')) emoji = '💡';
+      else if (firstText.includes('image') || userMsgs[0].imageUrl) emoji = '🖼️';
+      else if (userMsgs[0].fileName) emoji = '📄';
+      else if (firstText.includes('email') || firstText.includes('write')) emoji = '✉️';
+
+      const lastMsg = thread.messages[thread.messages.length - 1];
+      const snippet = (lastMsg?.text || '').replace(/```[\s\S]*?```/g, '[code]').replace(/\s+/g, ' ').trim();
+      const shortSnippet = snippet.length > 68 ? snippet.slice(0, 68) + '...' : snippet;
+      return {
+        emoji,
+        summary: `${userMsgs.length} ${userMsgs.length === 1 ? 'prompt' : 'prompts'} · ${shortSnippet}`
+      };
+    }
+
+    // ---------- Home Dashboard Rendering ----------
+    function renderHome() {
+      const nick = state.profile.nickname;
+      const email = state.profile.email;
+
+      homeGreetingTitle.textContent = nick
+        ? `Hey ${nick}! What are we building today?`
+        : 'Hey there! What are we building today?';
+
+      sidebarUserBadge.textContent = nick
+        ? `Hi, ${nick}${email ? ' · ' + email : ''}`
+        : (email || 'Personal AI Workspace');
+
+      homeGoogleBadge.textContent = email
+        ? `🔗 Google connected: ${email}`
+        : '✨ Personal AI Workspace · Set nickname & Gmail in Settings';
+
+      homeRecentGrid.innerHTML = '';
+      state.threads.slice(0, 6).forEach(thread => {
+        const { emoji, summary } = getCuteSummary(thread);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'liquid-btn rounded-2xl p-4 !flex-col !items-start !justify-between text-left cursor-pointer min-h-[108px]';
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between gap-2">
+            <span class="text-base">${emoji}</span>
+            <span class="text-[10px] text-zinc-400">Open →</span>
+          </div>
+          <div class="w-full mt-2 space-y-1">
+            <div class="text-xs font-semibold text-zinc-100 truncate"></div>
+            <div class="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed"></div>
+          </div>
+        `;
+        card.querySelectorAll('div')[2].textContent = thread.title;
+        card.querySelectorAll('div')[3].textContent = summary;
+
+        card.addEventListener('click', () => {
+          state.activeThreadId = thread.id;
+          saveThreads();
+          renderThreads();
+          renderMessages();
+          switchAppView('chat');
+        });
+        homeRecentGrid.appendChild(card);
+      });
+    }
+
+    function renderProfileUI() {
+      nicknameInput.value = state.profile.nickname || '';
+      emailInput.value = state.profile.email || '';
+
+      toggleGmailBtn.classList.toggle('active-nav', state.profile.gmailEnabled);
+      toggleGmailBtn.textContent = state.profile.gmailEnabled ? '✉️ Gmail Drafts: On' : '✉️ Gmail Drafts: Off';
+
+      toggleCalendarBtn.classList.toggle('active-nav', state.profile.calendarEnabled);
+      toggleCalendarBtn.textContent = state.profile.calendarEnabled ? '📅 Google Calendar: On' : '📅 Google Calendar: Off';
+    }
+
+    // ---------- Clipboard & Speech Synthesis ----------
+    function copyText(text, btnEl, originalLabel) {
+      const done = () => {
+        if (!btnEl) return;
+        btnEl.textContent = 'Copied!';
+        setTimeout(() => { btnEl.textContent = originalLabel; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function toggleReadAloud(text, btnEl) {
+      if (!('speechSynthesis' in window)) {
+        voiceStatusBar.textContent = 'Text-to-speech is not supported in this browser.';
+        voiceStatusBar.classList.remove('hidden');
+        setTimeout(() => voiceStatusBar.classList.add('hidden'), 2600);
+        return;
+      }
+
+      if (activeSpeechBtn === btnEl && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btnEl.textContent = '🔊 Read aloud';
+        activeSpeechBtn = null;
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      if (activeSpeechBtn) activeSpeechBtn.textContent = '🔊 Read aloud';
+
+      const clean = text.replace(/```[\s\S]*?```/g, 'code block').replace(/[*_`#]/g, '');
+      const utter = new SpeechSynthesisUtterance(clean);
+      activeSpeechBtn = btnEl;
+      btnEl.textContent = '⏹️ Stop';
+
+      utter.onend = () => {
+        btnEl.textContent = '🔊 Read aloud';
+        if (activeSpeechBtn === btnEl) activeSpeechBtn = null;
+      };
+      utter.onerror = () => {
+        btnEl.textContent = '🔊 Read aloud';
+        if (activeSpeechBtn === btnEl) activeSpeechBtn = null;
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ---------- Safe Markdown / Code Block Formatter ----------
+    function renderFormattedText(container, text) {
+      container.innerHTML = '';
+      if (!text) return;
+      const parts = text.split(/```(\w*)\n?([\s\S]*?)```/g);
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 3 === 0) {
+          const plain = parts[i];
+          if (!plain) continue;
+          plain.split('\n').forEach((line, idx, arr) => {
+            const p = document.createElement('p');
+            p.className = idx < arr.length - 1 ? 'mb-1.5' : '';
+            p.textContent = line;
+            container.appendChild(p);
+          });
+        } else if (i % 3 === 1) {
+          const lang = parts[i] || 'code';
+          const code = (parts[i + 1] || '').trim();
+          const block = document.createElement('div');
+          block.className = 'my-2.5 rounded-2xl overflow-hidden border border-zinc-800 bg-black/80';
+
+          const bar = document.createElement('div');
+          bar.className = 'px-3.5 py-1.5 bg-zinc-900/90 border-b border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400';
+          const langSpan = document.createElement('span');
+          langSpan.textContent = lang;
+          bar.appendChild(langSpan);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'liquid-btn rounded-full px-2.5 py-0.5 text-[10px] text-zinc-200 cursor-pointer';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', () => copyText(code, copyBtn, 'Copy'));
+          bar.appendChild(copyBtn);
+
+          const pre = document.createElement('pre');
+          pre.className = 'p-3.5 overflow-x-auto text-xs text-zinc-200 font-mono leading-relaxed';
+          const codeEl = document.createElement('code');
+          codeEl.textContent = code;
+          pre.appendChild(codeEl);
+
+          block.appendChild(bar);
+          block.appendChild(pre);
+          container.appendChild(block);
+          i++;
+        }
+      }
+    }
+
+    // ---------- Rendering ----------
+    function renderPersonas() {
+      personalitySelect.innerHTML = '';
+      Object.entries(BUILTIN_PERSONALITIES).forEach(([key, val]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = val.label;
+        personalitySelect.appendChild(opt);
+      });
+      state.customPersonas.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `★ ${p.label}`;
+        personalitySelect.appendChild(opt);
+      });
+      personalitySelect.value = state.selectedPersona;
+      if (!personalitySelect.value) {
+        state.selectedPersona = 'helpful';
+        personalitySelect.value = 'helpful';
+      }
+
+      customPersonaList.innerHTML = '';
+      if (state.customPersonas.length === 0) {
+        customPersonaList.innerHTML = '<p class="text-xs text-zinc-500">No custom personas yet. Create one above!</p>';
+        return;
+      }
+      state.customPersonas.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-950 border border-zinc-800';
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        info.innerHTML = `<div class="text-xs font-semibold text-zinc-200 truncate"></div><div class="text-[11px] text-zinc-500 truncate"></div>`;
+        info.children[0].textContent = p.label;
+        info.children[1].textContent = p.prompt;
+        row.appendChild(info);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'liquid-btn rounded-full px-3 py-1 text-[11px] text-zinc-300 cursor-pointer shrink-0';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          state.customPersonas = state.customPersonas.filter(x => x.id !== p.id);
+          if (state.selectedPersona === p.id) state.selectedPersona = 'helpful';
+          savePersonas();
+          renderPersonas();
+        });
+        row.appendChild(delBtn);
+        customPersonaList.appendChild(row);
+      });
+    }
+
+    function renderPrompts() {
+      promptLibraryList.innerHTML = '';
+      state.prompts.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 flex flex-col justify-between gap-3';
+
+        const top = document.createElement('div');
+        top.className = 'space-y-1';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-semibold text-zinc-100';
+        title.textContent = p.title;
+        const body = document.createElement('p');
+        body.className = 'text-xs text-zinc-400 line-clamp-3';
+        body.textContent = p.body;
+        top.appendChild(title);
+        top.appendChild(body);
+        card.appendChild(top);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70';
+
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'liquid-btn-primary rounded-full px-3.5 py-1 text-[11px] font-semibold cursor-pointer';
+        useBtn.textContent = 'Use in Chat';
+        useBtn.addEventListener('click', () => {
+          userInput.value = p.body;
+          updateTokenCounter();
+          switchAppView('chat');
+          userInput.focus();
+        });
+        actions.appendChild(useBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'liquid-btn rounded-full px-3 py-1 text-[11px] text-zinc-400 cursor-pointer';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          state.prompts = state.prompts.filter(x => x.id !== p.id);
+          savePrompts();
+          renderPrompts();
+        });
+        actions.appendChild(delBtn);
+
+        card.appendChild(actions);
+        promptLibraryList.appendChild(card);
+      });
+    }
+
+    function renderThreads() {
+      const query = chatSearchInput.value.trim().toLowerCase();
+      threadList.innerHTML = '';
+      const filtered = state.threads.filter(t => {
+        if (!query) return true;
+        if (t.title.toLowerCase().includes(query)) return true;
+        return t.messages.some(m => (m.text || '').toLowerCase().includes(query));
+      });
+
+      if (filtered.length === 0) {
+        threadList.innerHTML = '<p class="text-xs text-zinc-500 px-2 py-2">No matching chats.</p>';
+        return;
+      }
+
+      filtered.forEach(thread => {
+        const isActive = thread.id === state.activeThreadId;
+        const row = document.createElement('div');
+        row.className = `group flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-xs cursor-pointer transition-colors ${
+          isActive
+            ? 'bg-zinc-800/80 text-zinc-100 border border-zinc-700/60'
+            : 'text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-200 border border-transparent'
+        }`;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'truncate flex-1';
+        titleSpan.textContent = thread.title;
+        row.appendChild(titleSpan);
+
+        if (state.threads.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'opacity-60 hover:opacity-100 text-zinc-400 hover:text-red-400 px-1 cursor-pointer shrink-0';
+          delBtn.textContent = '✕';
+          delBtn.title = 'Delete chat';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.threads = state.threads.filter(t => t.id !== thread.id);
+            if (state.activeThreadId === thread.id) {
+              state.activeThreadId = state.threads[0].id;
+            }
+            saveThreads();
+            renderThreads();
+            renderHome();
+            renderMessages();
+          });
+          row.appendChild(delBtn);
+        }
+
+        row.addEventListener('click', () => {
+          state.activeThreadId = thread.id;
+          saveThreads();
+          renderThreads();
+          renderMessages();
+          switchAppView('chat');
+          closeMobileSidebar();
+        });
+
+        threadList.appendChild(row);
+      });
+    }
+
+    function renderMessages() {
+      const thread = getActiveThread();
+      chatMessages.innerHTML = '';
+      thread.messages.forEach(msg => {
+        appendMessageElement(msg.text, msg.sender, msg.isError, msg.imageUrl, msg.fileName);
+      });
+    }
+
+    function appendMessageElement(text, sender, isError = false, imageUrl = null, fileName = null) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex flex-col ${sender === 'user' ? 'items-end' : 'items-start'} msg-enter`;
+
+      const bubble = document.createElement('div');
+      if (sender === 'user') {
+        bubble.className = 'max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-zinc-100 text-zinc-950 text-sm font-medium leading-relaxed shadow-md space-y-2';
+        if (imageUrl) {
+          const img = document.createElement('img');
+          img.src = imageUrl;
+          img.alt = 'Uploaded image';
+          img.className = 'max-w-full max-h-56 rounded-xl object-contain border border-zinc-300';
+          bubble.appendChild(img);
+        }
+        if (fileName) {
+          const badge = document.createElement('div');
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-200 text-zinc-800 text-xs font-medium';
+          badge.textContent = `📄 ${fileName}`;
+          bubble.appendChild(badge);
+        }
+        if (text) {
+          const p = document.createElement('p');
+          p.textContent = text;
+          bubble.appendChild(p);
+        }
+      } else if (isError) {
+        bubble.className = 'max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-bl-sm bg-zinc-900 border border-red-500/40 text-red-300 text-sm leading-relaxed';
+        bubble.textContent = text;
+      } else {
+        bubble.className = 'max-w-[88%] sm:max-w-[78%] px-4 py-3 rounded-2xl rounded-bl-sm bg-zinc-900/90 border border-zinc-800 text-zinc-200 text-sm leading-relaxed shadow-sm';
+        bubble.dataset.rawText = text;
+        renderFormattedText(bubble, text);
+      }
+
+      wrapper.appendChild(bubble);
+
+      if (sender === 'ai' && !isError) {
+        const actionsRow = document.createElement('div');
+        actionsRow.className = 'mt-1.5 flex flex-wrap items-center gap-2';
+
+        const copyReplyBtn = document.createElement('button');
+        copyReplyBtn.type = 'button';
+        copyReplyBtn.className = 'text-[11px] text-zinc-500 hover:text-zinc-300 px-2 py-0.5 cursor-pointer transition-colors';
+        copyReplyBtn.textContent = 'Copy reply';
+        copyReplyBtn.addEventListener('click', () => copyText(bubble.dataset.rawText || text, copyReplyBtn, 'Copy reply'));
+        actionsRow.appendChild(copyReplyBtn);
+
+        const readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'text-[11px] text-zinc-500 hover:text-zinc-300 px-2 py-0.5 cursor-pointer transition-colors';
+        readBtn.textContent = '🔊 Read aloud';
+        readBtn.addEventListener('click', () => toggleReadAloud(bubble.dataset.rawText || text, readBtn));
+        actionsRow.appendChild(readBtn);
+
+        if (state.profile.gmailEnabled) {
+          const gmailBtn = document.createElement('a');
+          gmailBtn.target = '_blank';
+          gmailBtn.rel = 'noopener noreferrer';
+          gmailBtn.className = 'text-[11px] text-zinc-500 hover:text-zinc-300 px-2 py-0.5 cursor-pointer transition-colors';
+          gmailBtn.textContent = '✉️ Draft in Gmail';
+          gmailBtn.addEventListener('click', (e) => {
+            const body = encodeURIComponent(bubble.dataset.rawText || text);
+            const to = encodeURIComponent(state.profile.email || '');
+            const sub = encodeURIComponent('From Obsidian AI');
+            gmailBtn.href = `https://mail.google.com/mail/?view=cm&to=${to}&su=${sub}&body=${body}`;
+          });
+          actionsRow.appendChild(gmailBtn);
+        }
+
+        if (state.profile.calendarEnabled) {
+          const calBtn = document.createElement('a');
+          calBtn.target = '_blank';
+          calBtn.rel = 'noopener noreferrer';
+          calBtn.className = 'text-[11px] text-zinc-500 hover:text-zinc-300 px-2 py-0.5 cursor-pointer transition-colors';
+          calBtn.textContent = '📅 Add to Calendar';
+          calBtn.addEventListener('click', () => {
+            const details = encodeURIComponent(bubble.dataset.rawText || text);
+            const title = encodeURIComponent('AI Note');
+            calBtn.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}`;
+          });
+          actionsRow.appendChild(calBtn);
+        }
+
+        wrapper.appendChild(actionsRow);
+      }
+
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return { bubble };
+    }
+
+    // ---------- View Switching ----------
+    function switchAppView(viewName) {
+      state.activeView = viewName;
+      ['home', 'chat', 'tools', 'prompts', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active-nav', btn.dataset.view === viewName);
+      });
+      const titles = {
+        home: 'Home',
+        chat: 'Chat Workspace',
+        tools: 'AI Tools Studio',
+        prompts: 'Prompt Library',
+        settings: 'Profile, Google & API'
+      };
+      viewTitle.textContent = titles[viewName];
+      exportChatBtn.classList.toggle('hidden', viewName !== 'chat');
+      clearChatBtn.classList.toggle('hidden', viewName !== 'chat');
+    }
+
+    function openMobileSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+
+    function updateTokenCounter() {
+      const len = userInput.value.length;
+      const approxTokens = Math.ceil(len / 4);
+      tokenCounter.textContent = `${len} chars · ~${approxTokens} tokens`;
+    }
+
+    // ---------- Streaming AI Engine ----------
+    function getLocalReply(prompt, hasImage, fileName) {
+      const nickPrefix = state.profile.nickname ? `Hey ${state.profile.nickname}! ` : '';
+      if (fileName) {
+        return `${nickPrefix}I received your file **${fileName}**! In Local Mode I can't run full document analysis, but once you connect a free Gemini or Groq key in Profile, Google & API, I'll read the entire file and answer questions about it.`;
+      }
+      if (hasImage) {
+        return `${nickPrefix}I see your uploaded image! In Local Mode I can't inspect pixels, but if you connect a Google Gemini key in Profile, Google & API, I'll analyze screenshots and photos in real time.`;
+      }
+      const lower = prompt.toLowerCase();
+      if (lower.includes('reverse a list') || lower.includes('python')) {
+        return `${nickPrefix}Here is a clean Python function:\n\`\`\`python\ndef reverse_list(items):\n    return items[::-1]\n\nprint(reverse_list([1, 2, 3]))  # [3, 2, 1]\n\`\`\`\nConnect a free Gemini or Groq API key in Profile, Google & API to generate answers for any topic!`;
+      }
+      if (lower.includes('streaming')) {
+        return `${nickPrefix}Streaming APIs send the AI's reply in small chunks (Server-Sent Events) as soon as each token is generated, instead of waiting for the entire answer to finish before showing anything.`;
+      }
+      if (lower.includes('summarize')) {
+        return `${nickPrefix}Local Summary:\n- AI APIs let web apps send prompts over HTTPS and stream smart replies.\n- You don't need to train a model yourself.\n- Connect a free API key in Settings for real summaries of any text!`;
+      }
+      if (lower.includes('bug') || lower.includes('explain') || lower.includes('optimize')) {
+        return `${nickPrefix}In Local Mode, here's a quick tip: watch for off-by-one loop bounds like i <= nums.length (it should be i < nums.length). Connect a live API key in Settings for full code analysis!`;
+      }
+      if (lower.includes('app ideas') || lower.includes('generate')) {
+        return `${nickPrefix}Here are 3 ideas:\n1. Flashcard Quizzer — Paste notes, get interactive quizzes.\n2. Screenshot Explainer — Upload an error screenshot and get a fix.\n3. Voice Study Coach — Talk through topics and hear feedback aloud.`;
+      }
+      return `${nickPrefix}Local Mode heard: "${prompt.slice(0, 80)}${prompt.length > 80 ? '...' : ''}". Open Profile, Google & API in the sidebar to connect a free Gemini, Groq, or OpenRouter key!`;
+    }
+
+    async function streamLocalReply(text, onToken) {
+      stopLocalStreamFlag = false;
+      const words = text.split(/(\s+)/);
+      let acc = '';
+      for (const w of words) {
+        if (stopLocalStreamFlag) break;
+        acc += w;
+        onToken(acc);
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return acc;
+    }
+
+    async function streamLiveAI(historyMessages, systemPrompt, onToken, signal) {
+      const apiKey = getActiveKey();
+
+      if (state.provider === 'gemini') {
+        const contents = historyMessages.map(m => {
+          const parts = [];
+          if (m.imageData && m.imageMime) {
+            parts.push({ inlineData: { mimeType: m.imageMime, data: m.imageData } });
+          }
+          const combinedText = m.docContent
+            ? `${m.text}\n\n[Attached file: ${m.fileName}]\n\`\`\`\n${m.docContent}\n\`\`\``
+            : m.text;
+          if (combinedText) parts.push({ text: combinedText });
+          return { role: m.sender === 'user' ? 'user' : 'model', parts };
+        });
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || `HTTP ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullText = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const jsonStr = line.slice(6).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const chunk = JSON.parse(jsonStr);
+              const piece = chunk.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (piece) {
+                fullText += piece;
+                onToken(fullText);
+              }
+            } catch (e) {}
+          }
+        }
+        return fullText || 'No response received.';
+      }
+
+      const endpoint = state.provider === 'groq'
+        ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
+
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        ...historyMessages.map(m => {
+          const combinedText = m.docContent
+            ? `${m.text}\n\n[Attached file: ${m.fileName}]\n\`\`\`\n${m.docContent}\n\`\`\``
+            : m.text;
+          if (m.sender === 'user' && m.imageUrl && state.provider === 'openrouter') {
+            return {
+              role: 'user',
+              content: [
+                { type: 'text', text: combinedText || 'Describe this image.' },
+                { type: 'image_url', image_url: { url: m.imageUrl } }
+              ]
+            };
+          }
+          return { role: m.sender === 'user' ? 'user' : 'assistant', content: combinedText };
+        })
+      ];
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        signal,
+        body: JSON.stringify({
+          model: state.model,
+          stream: true,
+          messages
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `HTTP ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const jsonStr = line.slice(6).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
+          try {
+            const chunk = JSON.parse(jsonStr);
+            const piece = chunk.choices?.[0]?.delta?.content || '';
+            if (piece) {
+              fullText += piece;
+              onToken(fullText);
+            }
+          } catch (e) {}
+        }
+      }
+      return fullText || 'No response received.';
+    }
+
+    function setGeneratingState(isGenerating) {
+      sendBtn.disabled = isGenerating;
+      sendBtn.classList.toggle('hidden', isGenerating);
+      stopBtn.classList.toggle('hidden', !isGenerating);
+    }
+
+    async function sendChatMessage(text) {
+      const cleaned = text.trim();
+      const img = state.pendingImage;
+      const doc = state.pendingDoc;
+      if ((!cleaned && !img && !doc) || sendBtn.disabled) return;
+
+      const userText = cleaned || (doc ? `Please analyze ${doc.name}` : 'What is in this image?');
+      const thread = getActiveThread();
+      if (thread.title === 'New Conversation') {
+        thread.title = userText.slice(0, 32) + (userText.length > 32 ? '...' : '');
+        renderThreads();
+      }
+
+      const userMsg = {
+        sender: 'user',
+        text: userText,
+        imageUrl: img ? img.dataUrl : null,
+        imageData: img ? img.base64 : null,
+        imageMime: img ? img.mimeType : null,
+        fileName: doc ? doc.name : null,
+        docContent: doc ? doc.content : null
+      };
+      thread.messages.push(userMsg);
+      appendMessageElement(userText, 'user', false, userMsg.imageUrl, userMsg.fileName);
+      clearPendingAttachments();
+      saveThreads();
+      renderHome();
+
+      userInput.value = '';
+      updateTokenCounter();
+      setGeneratingState(true);
+
+      const { bubble } = appendMessageElement('...', 'ai', false);
+      const updateBubble = (partial) => {
+        bubble.dataset.rawText = partial;
+        renderFormattedText(bubble, partial);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      };
+
+      activeAbortController = new AbortController();
+
+      try {
+        let finalReply = '';
+        if (!getActiveKey()) {
+          finalReply = await streamLocalReply(getLocalReply(userText, !!img, userMsg.fileName), updateBubble);
+        } else {
+          const systemPrompt = getActiveSystemPrompt();
+          const apiHistory = thread.messages.filter(m => !m.isError);
+          finalReply = await streamLiveAI(apiHistory, systemPrompt, updateBubble, activeAbortController.signal);
+        }
+        thread.messages.push({ sender: 'ai', text: finalReply });
+        saveThreads();
+        renderHome();
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          const partial = bubble.dataset.rawText || '(Generation stopped)';
+          thread.messages.push({ sender: 'ai', text: partial });
+          saveThreads();
+        } else {
+          bubble.className = 'max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-bl-sm bg-zinc-900 border border-red-500/40 text-red-300 text-sm leading-relaxed';
+          bubble.textContent = `API Error: ${err.message}`;
+        }
+      } finally {
+        activeAbortController = null;
+        setGeneratingState(false);
+        userInput.focus();
+      }
+    }
+
+    // ---------- Voice Input ----------
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        voiceStatusBar.textContent = 'Voice input requires a browser with SpeechRecognition support (such as Chrome or Edge).';
+        voiceStatusBar.classList.remove('hidden');
+        setTimeout(() => voiceStatusBar.classList.add('hidden'), 3200);
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        voiceInputBtn.classList.add('recording-active');
+        voiceInputBtn.textContent = '⏹️ Listening';
+        voiceStatusBar.textContent = 'Listening... speak into your microphone.';
+        voiceStatusBar.classList.remove('hidden');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        userInput.value = transcript;
+        updateTokenCounter();
+      };
+
+      recognition.onerror = (event) => {
+        voiceStatusBar.textContent = `Voice error: ${event.error}`;
+        setTimeout(() => voiceStatusBar.classList.add('hidden'), 2600);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        voiceInputBtn.classList.remove('recording-active');
+        voiceInputBtn.textContent = '🎙️ Voice';
+        voiceStatusBar.classList.add('hidden');
+        userInput.focus();
+      };
+
+      recognition.start();
+    }
+
+    // ---------- Attachment Handling ----------
+    function clearPendingAttachments() {
+      state.pendingImage = null;
+      state.pendingDoc = null;
+      imageFileInput.value = '';
+      docFileInput.value = '';
+      attachmentPreviewBar.classList.add('hidden');
+      imagePreviewThumb.classList.add('hidden');
+      filePreviewIcon.classList.add('hidden');
+      imagePreviewThumb.src = '';
+    }
+
+    attachImageBtn.addEventListener('click', () => imageFileInput.click());
+    attachDocBtn.addEventListener('click', () => docFileInput.click());
+    removeAttachmentBtn.addEventListener('click', clearPendingAttachments);
+
+    imageFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      clearPendingAttachments();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        state.pendingImage = {
+          name: file.name,
+          mimeType: file.type || 'image/png',
+          base64,
+          dataUrl
+        };
+        imagePreviewThumb.src = dataUrl;
+        imagePreviewThumb.classList.remove('hidden');
+        attachmentName.textContent = file.name;
+        attachmentMeta.textContent = 'Image attached · Ready for vision';
+        attachmentPreviewBar.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    docFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      clearPendingAttachments();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || '').slice(0, 24000);
+        state.pendingDoc = { name: file.name, content };
+        filePreviewIcon.classList.remove('hidden');
+        attachmentName.textContent = file.name;
+        attachmentMeta.textContent = `${content.length.toLocaleString()} characters loaded`;
+        attachmentPreviewBar.classList.remove('hidden');
+      };
+      reader.readAsText(file);
+    });
+
+    // ---------- Settings & Connection UI ----------
+    function populateModels() {
+      const list = PROVIDERS[state.provider].models;
+      modelSelect.innerHTML = '';
+      list.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.label;
+        modelSelect.appendChild(opt);
+      });
+      if (list.some(m => m.id === state.model)) {
+        modelSelect.value = state.model;
+      } else {
+        state.model = list[0].id;
+        modelSelect.value = state.model;
+      }
+    }
+
+    function updateConnectionUI() {
+      providerSelect.value = state.provider;
+      populateModels();
+      const activeKey = getActiveKey();
+      apiKeyInput.value = activeKey;
+
+      if (activeKey) {
+        const provName = PROVIDERS[state.provider].name;
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
+        sidebarStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        statusText.textContent = `${provName} Live`;
+        activeModelLabel.textContent = `Model: ${state.model}`;
+        removeKeyBtn.classList.remove('hidden');
+      } else {
+        statusDot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        sidebarStatusDot.className = 'w-2 h-2 rounded-full bg-zinc-400 shrink-0';
+        statusText.textContent = 'Local Mode';
+        activeModelLabel.textContent = 'Engine: Local Brain';
+        removeKeyBtn.classList.add('hidden');
+      }
+    }
+
+    function showSettingsFeedback(msg, ok) {
+      settingsFeedback.textContent = msg;
+      settingsFeedback.className = ok
+        ? 'text-xs px-3.5 py-2.5 rounded-2xl border border-emerald-500/40 bg-emerald-950/30 text-emerald-300'
+        : 'text-xs px-3.5 py-2.5 rounded-2xl border border-red-500/40 bg-red-950/30 text-red-300';
+      settingsFeedback.classList.remove('hidden');
+    }
+
+    // ---------- AI Tools Studio ----------
+    function selectTool(toolKey) {
+      state.activeTool = toolKey;
+      const cfg = TOOLS_CONFIG[toolKey];
+      toolTitleLabel.textContent = cfg.title;
+      toolOptionSelect.innerHTML = '';
+      cfg.options.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.label;
+        toolOptionSelect.appendChild(opt);
+      });
+      document.querySelectorAll('.tool-card').forEach(btn => {
+        btn.classList.toggle('active-nav', btn.dataset.tool === toolKey);
+      });
+      toolOutputBox.classList.add('hidden');
+    }
+
+    async function runActiveTool() {
+      const input = toolInput.value.trim();
+      if (!input) return;
+      const cfg = TOOLS_CONFIG[state.activeTool];
+      const prompt = cfg.buildPrompt(input, toolOptionSelect.value);
+
+      runToolBtn.disabled = true;
+      runToolBtn.textContent = 'Streaming...';
+      toolOutputBox.classList.remove('hidden');
+      toolOutputContent.textContent = '...';
+
+      const updateTool = (partial) => renderFormattedText(toolOutputContent, partial);
+
+      try {
+        if (!getActiveKey()) {
+          await streamLocalReply(getLocalReply(prompt, false, null), updateTool);
+        } else {
+          await streamLiveAI([{ sender: 'user', text: prompt }], getActiveSystemPrompt(), updateTool);
+        }
+      } catch (err) {
+        toolOutputContent.textContent = `Error: ${err.message}`;
+      } finally {
+        runToolBtn.disabled = false;
+        runToolBtn.textContent = 'Run AI Tool';
+      }
+    }
+
+    // ---------- Event Listeners ----------
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchAppView(btn.dataset.view);
+        closeMobileSidebar();
+      });
+    });
+
+    openSidebarBtn.addEventListener('click', openMobileSidebar);
+    closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+    statusPillBtn.addEventListener('click', () => switchAppView('settings'));
+    newPersonaShortcutBtn.addEventListener('click', () => {
+      switchAppView('settings');
+      personaNameInput.focus();
+    });
+
+    homeQuickToolsBtn.addEventListener('click', () => switchAppView('tools'));
+    homeQuickSetupBtn.addEventListener('click', () => {
+      switchAppView('settings');
+      nicknameInput.focus();
+    });
+    homeNewChatBtn.addEventListener('click', () => createNewThread(true));
+    homeQuickForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = homeQuickInput.value.trim();
+      if (!q) return;
+      homeQuickInput.value = '';
+      createNewThread(true);
+      sendChatMessage(q);
+    });
+
+    toggleGmailBtn.addEventListener('click', () => {
+      state.profile.gmailEnabled = !state.profile.gmailEnabled;
+      saveProfile();
+      renderProfileUI();
+      renderMessages();
+    });
+
+    toggleCalendarBtn.addEventListener('click', () => {
+      state.profile.calendarEnabled = !state.profile.calendarEnabled;
+      saveProfile();
+      renderProfileUI();
+      renderMessages();
+    });
+
+    saveProfileBtn.addEventListener('click', () => {
+      state.profile.nickname = nicknameInput.value.trim();
+      state.profile.email = emailInput.value.trim();
+      saveProfile();
+      renderHome();
+      renderProfileUI();
+      profileFeedback.classList.remove('hidden');
+      setTimeout(() => profileFeedback.classList.add('hidden'), 2200);
+    });
+
+    chatSearchInput.addEventListener('input', renderThreads);
+    userInput.addEventListener('input', updateTokenCounter);
+
+    stopBtn.addEventListener('click', () => {
+      stopLocalStreamFlag = true;
+      if (activeAbortController) activeAbortController.abort();
+    });
+
+    downloadAppBtn.addEventListener('click', () => {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'obsidian_ai_app.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    personalitySelect.addEventListener('change', () => {
+      state.selectedPersona = personalitySelect.value;
+      savePersonas();
+    });
+
+    savePersonaBtn.addEventListener('click', () => {
+      const label = personaNameInput.value.trim();
+      const prompt = personaPromptInput.value.trim();
+      if (!label || !prompt) return;
+      const id = 'p_' + Date.now();
+      state.customPersonas.push({ id, label, prompt });
+      state.selectedPersona = id;
+      personaNameInput.value = '';
+      personaPromptInput.value = '';
+      savePersonas();
+      renderPersonas();
+      personaFeedback.classList.remove('hidden');
+      setTimeout(() => personaFeedback.classList.add('hidden'), 2000);
+    });
+
+    savePromptBtn.addEventListener('click', () => {
+      const title = promptTitleInput.value.trim();
+      const body = promptBodyInput.value.trim();
+      if (!title || !body) return;
+      state.prompts.unshift({ id: 'pr_' + Date.now(), title, body });
+      promptTitleInput.value = '';
+      promptBodyInput.value = '';
+      savePrompts();
+      renderPrompts();
+    });
+
+    voiceInputBtn.addEventListener('click', toggleVoiceInput);
+
+    newChatBtn.addEventListener('click', () => {
+      createNewThread(true);
+      closeMobileSidebar();
+    });
+
+    clearChatBtn.addEventListener('click', () => {
+      const thread = getActiveThread();
+      thread.title = 'New Conversation';
+      thread.messages = [{ sender: 'ai', text: getWelcomeMessage() }];
+      saveThreads();
+      renderThreads();
+      renderHome();
+      renderMessages();
+    });
+
+    exportChatBtn.addEventListener('click', () => {
+      const thread = getActiveThread();
+      const md = thread.messages.map(m => `**${m.sender === 'user' ? 'You' : 'AI'}:**\n${m.text}`).join('\n\n---\n\n');
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${thread.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendChatMessage(userInput.value);
+    });
+
+    starterPrompts.addEventListener('click', (e) => {
+      const chip = e.target.closest('.prompt-chip');
+      if (chip) sendChatMessage(chip.textContent);
+    });
+
+    document.querySelectorAll('.tool-card').forEach(btn => {
+      btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+    });
+    loadSampleBtn.addEventListener('click', () => {
+      toolInput.value = TOOLS_CONFIG[state.activeTool].sample;
+    });
+    runToolBtn.addEventListener('click', runActiveTool);
+    copyToolOutputBtn.addEventListener('click', () => {
+      copyText(toolOutputContent.textContent, copyToolOutputBtn, 'Copy result');
+    });
+
+    providerSelect.addEventListener('change', () => {
+      state.provider = providerSelect.value;
+      populateModels();
+      saveKeys();
+      updateConnectionUI();
+      settingsFeedback.classList.add('hidden');
+    });
+
+    modelSelect.addEventListener('change', () => {
+      state.model = modelSelect.value;
+      saveKeys();
+      updateConnectionUI();
+    });
+
+    saveKeyBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        showSettingsFeedback('Please paste an API key first.', false);
+        return;
+      }
+      state.apiKeys[state.provider] = key;
+      saveKeys();
+      updateConnectionUI();
+      showSettingsFeedback(`Saved! ${PROVIDERS[state.provider].name} (${state.model}) key is stored and will stay saved.`, true);
+    });
+
+    testConnBtn.addEventListener('click', async () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        showSettingsFeedback('Enter an API key above before testing.', false);
+        return;
+      }
+      state.apiKeys[state.provider] = key;
+      saveKeys();
+      testConnBtn.disabled = true;
+      testConnBtn.textContent = 'Testing...';
+      try {
+        const reply = await streamLiveAI([{ sender: 'user', text: 'Reply with just: Connection OK' }], 'Be concise.', () => {});
+        updateConnectionUI();
+        showSettingsFeedback(`Success! Model replied: "${reply.slice(0, 60)}"`, true);
+      } catch (err) {
+        showSettingsFeedback(`Connection failed: ${err.message}`, false);
+      } finally {
+        testConnBtn.disabled = false;
+        testConnBtn.textContent = 'Test Connection';
+      }
+    });
+
+    removeKeyBtn.addEventListener('click', () => {
+      state.apiKeys[state.provider] = '';
+      apiKeyInput.value = '';
+      saveKeys();
+      updateConnectionUI();
+      showSettingsFeedback(`Removed ${PROVIDERS[state.provider].name} key. Switched to Local Mode.`, true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        createNewThread(true);
+        userInput.focus();
+      } else if (e.key === 'Escape') {
+        closeMobileSidebar();
+      }
+    });
+
+    // ---------- Init ----------
+    loadState();
+    updateConnectionUI();
+    renderProfileUI();
+    renderPersonas();
+    renderPrompts();
+    selectTool('summarize');
+    renderThreads();
+    renderHome();
+    renderMessages();
+    updateTokenCounter();
+    switchAppView('home');
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
